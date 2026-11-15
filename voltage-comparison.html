@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>500 kV vs. 69 kV | U.S. Transmission Grid</title>
+<style>
+  :root {
+    color-scheme: light;
+    --ink: #15251f;
+    --muted: #4c6057;
+    --paper: #f6f8f4;
+    --line: #d8e1d9;
+    --low: #8b4825;
+    --low-fill: #a6532c;
+    --high: #165b49;
+    --high-fill: #21765e;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; line-height: 1.55; }
+  a { color: var(--high); text-underline-offset: .2em; }
+  a:focus-visible, input:focus-visible, summary:focus-visible { outline: 3px solid var(--high); outline-offset: 4px; }
+  .wrap { width: min(100% - 2rem, 65rem); margin-inline: auto; }
+  header { background: #fff; border-bottom: 1px solid var(--line); }
+  nav { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem .75rem; padding-block: .6rem; }
+  nav a { display: inline-flex; align-items: center; min-height: 44px; padding: .35rem .65rem; font-size: .88rem; font-weight: 650; text-decoration: none; border-radius: .35rem; }
+  nav a:hover { text-decoration: underline; }
+  nav [aria-current] { background: #dfede5; text-decoration: underline; }
+  main { padding-block: clamp(1.7rem, 5vw, 4rem); }
+  h1, h2, p, figure { margin: 0; }
+  h1, h2 { line-height: 1.08; letter-spacing: -.04em; }
+  h1 { font-size: clamp(2.1rem, 6vw, 4.65rem); }
+  h2 { font-size: clamp(1.45rem, 3.2vw, 2.2rem); }
+  .intro { margin: .8rem 0 1.5rem; max-width: 57ch; color: var(--muted); font-size: clamp(1rem, 2vw, 1.18rem); }
+  .controls { margin: 0 0 1rem; padding: .65rem 1rem .8rem; border: 1px solid var(--line); border-radius: .75rem; background: #fff; }
+  .controls legend { padding-inline: .35rem; font-weight: 750; }
+  .choices { display: flex; flex-wrap: wrap; gap: .4rem .65rem; }
+  .choices label { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; padding: .35rem .65rem; border: 1px solid var(--line); border-radius: .4rem; cursor: pointer; }
+  .choices label:has(:checked) { background: #dfede5; border-color: var(--high); }
+  .choices input { accent-color: var(--high); margin: 0; }
+  .outcome { display: flex; flex-wrap: wrap; gap: .3rem 1.2rem; margin-top: .6rem; padding-top: .55rem; border-top: 1px solid var(--line); font-weight: 750; }
+  .outcome span { display: inline-block; }
+  .outcome strong { color: var(--high); }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+  .visuals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+  figure { background: #fff; border: 1px solid var(--line); border-radius: 1rem; padding: clamp(1rem, 3vw, 2rem); }
+  figcaption p { color: var(--muted); margin-top: .5rem; }
+  .chart { margin-top: 1.4rem; display: grid; gap: 1.25rem; }
+  .low { color: var(--low); --fill: var(--low-fill); }
+  .high { color: var(--high); --fill: var(--high-fill); }
+  .label { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .15rem .6rem; align-items: baseline; font-size: .91rem; font-weight: 700; }
+  .value { font-size: clamp(1.1rem, 2.5vw, 1.5rem); font-weight: 800; line-height: 1.2; }
+  .detail { font-size: .8rem; color: var(--muted); }
+  .corridors { display: grid; grid-template-columns: repeat(18, minmax(0, 1fr)); gap: clamp(3px, .48vw, 6px); margin-top: .45rem; }
+  .corridor { min-width: 0; border-radius: 2px; height: 1.18rem; background: var(--fill); display: grid; place-items: center; }
+  .corridor::after { content: ""; height: 73%; border-inline-start: 1px dashed #fff; opacity: .78; }
+  .corridor.double::after { width: 38%; border-inline-end: 1px dashed #fff; }
+  .scale { margin-top: .45rem; background: #edf1ec; height: 2rem; border-radius: .22rem; overflow: hidden; }
+  .bar { width: var(--share); height: 100%; background: var(--fill); border-radius: .22rem; }
+  .methods { margin-top: 1rem; background: #fff; border: 1px solid var(--line); border-radius: 1rem; padding: clamp(1rem, 3vw, 2rem); }
+  .methods h2 { margin-bottom: .8rem; }
+  details { border-top: 1px solid var(--line); padding: .65rem 0; }
+  details:last-child { padding-bottom: 0; }
+  summary { cursor: pointer; font-weight: 700; padding: .35rem 0; }
+  table { width: 100%; border-collapse: collapse; margin-block: .8rem 1rem; font-size: .92rem; }
+  th, td { padding: .46rem .4rem; text-align: right; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+  th:first-child { padding-left: 0; text-align: left; }
+  th:last-child, td:last-child { padding-right: 0; }
+  .methods p { margin-top: .65rem; max-width: 80ch; color: var(--muted); }
+  @media (max-width: 44rem) {
+    .visuals { grid-template-columns: 1fr; }
+  }
+  @media (forced-colors: active) {
+    .bar, .corridor { background: CanvasText; forced-color-adjust: none; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <nav class="wrap" aria-label="Transmission dashboard">
+    <a href="analysis.html">Grid analysis</a>
+    <a href="voltage-comparison.html" aria-current="page">500 kV vs. 69 kV</a>
+    <a href="macrogrid.html">Macrogrid</a>
+    <a href="map.html">Map</a>
+  </nav>
+</header>
+<main class="wrap">
+  <h1>500 kV vs. 69 kV</h1>
+  <p class="intro">See how many 69 kV corridors it takes to match one 500 kV corridor at surge impedance loading (SIL).</p>
+
+  <fieldset class="controls" hidden>
+    <legend>500 kV circuits per corridor</legend>
+    <div class="choices">
+      <label><input type="radio" name="circuits" value="1" checked> Single circuit</label>
+      <label><input type="radio" name="circuits" value="2"> Double circuit</label>
+    </div>
+    <p class="outcome">
+      <span><strong id="corridor-savings">98% fewer</strong> corridors</span>
+      <span><strong id="land-savings">97% less</strong> land per GW-mile</span>
+    </p>
+  </fieldset>
+  <p class="visually-hidden" id="comparison-status" role="status"></p>
+
+  <div class="visuals">
+    <figure>
+      <figcaption>
+        <h2 id="corridor-heading">1 corridor vs. 53</h2>
+        <p id="corridor-description">Whole corridors to meet or exceed 833.33 MW. One strip per corridor.</p>
+      </figcaption>
+      <div class="chart">
+        <div class="low">
+          <div class="label"><span>69 kV AC</span><span class="value" id="corridor-count">53 corridors</span></div>
+          <div class="detail">15.9 MW per line at SIL</div>
+          <div class="corridors" id="low-corridors" aria-hidden="true">
+            <span class="corridor"></span><span class="corridor"></span><span class="corridor"></span><span class="corridor"></span><span class="corridor"></span><span class="corridor"></span>
+            <span class="corridor"></span><span class="corridor"></span><span class="corridor"></span><span class="corridor"></span><span class="corridor"></span><span class="corridor"></span>
+            <span class="corridor"></span><span class="corridor"></span><span class="corridor"></span><span class="corridor"></span><span class="corridor"></span><span class="corridor"></span>
+            <span class="corridor"></span><span class="corridor"></span><span class="corridor"></span><span class="corridor"></span><span class="corridor"></span><span class="corridor"></span>
+            <span class="corridor"></span><span class="corridor"></span><span class="corridor"></span><span class="corridor"></span><span class="corridor"></span><span class="corridor"></span>
+            <span class="corridor"></span><span class="corridor"></span><span class="corridor"></span><span class="corridor"></span><span class="corridor"></span><span class="corridor"></span>
+            <span class="corridor"></span><span class="corridor"></span><span class="corridor"></span><span class="corridor"></span><span class="corridor"></span><span class="corridor"></span>
+            <span class="corridor"></span><span class="corridor"></span><span class="corridor"></span><span class="corridor"></span><span class="corridor"></span><span class="corridor"></span>
+            <span class="corridor"></span><span class="corridor"></span><span class="corridor"></span><span class="corridor"></span><span class="corridor"></span>
+          </div>
+        </div>
+        <div class="high">
+          <div class="label"><span>500 kV AC</span><span class="value">1 corridor</span></div>
+          <div class="detail" id="high-loading">833.3 MW per corridor at SIL</div>
+          <div class="corridors" aria-hidden="true"><span class="corridor" id="high-corridor"></span></div>
+        </div>
+      </div>
+    </figure>
+
+    <figure>
+      <figcaption>
+        <h2 id="land-heading">97% less right-of-way</h2>
+        <p>Acres per GW-mile at SIL</p>
+      </figcaption>
+      <div class="chart">
+        <div class="low">
+          <div class="label"><span>69 kV AC</span><span class="value">762.4 acres</span></div>
+          <div class="detail">12.1 acres per route-mile per line</div>
+          <div class="scale" aria-hidden="true"><div class="bar" style="--share: 100%"></div></div>
+        </div>
+        <div class="high">
+          <div class="label"><span>500 kV AC</span><span class="value" id="high-land">26.2 acres</span></div>
+          <div class="detail">21.8 acres per route-mile per corridor</div>
+          <div class="scale" aria-hidden="true"><div class="bar" id="high-bar" style="--share: 3.43%"></div></div>
+        </div>
+      </div>
+    </figure>
+  </div>
+
+  <section class="methods" aria-labelledby="methods">
+    <h2 id="methods">Methods and sources</h2>
+    <details>
+      <summary>Line designs and right-of-way</summary>
+      <table>
+        <thead><tr><th scope="col">Per AC circuit</th><th scope="col">69 kV</th><th scope="col">500 kV</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">SIL</th><td>15.87 MW</td><td>833.33 MW</td></tr>
+          <tr><th scope="row">Right-of-way width</th><td>100 ft</td><td>180 ft</td></tr>
+          <tr><th scope="row">Right-of-way area</th><td>12.1 ac/mi</td><td>21.8 ac/mi</td></tr>
+        </tbody>
+      </table>
+      <p>Each 69 kV corridor has one circuit. The 500 kV double-circuit case assumes two circuits share the same 180 ft right-of-way used in the single-circuit case. Actual corridor widths vary by project.</p>
+      <p><a href="https://docs.nlr.gov/docs/fy14osti/60250.pdf#page=21">NREL JEDI guide, Table 1 (right-of-way dimensions)</a></p>
+    </details>
+    <details>
+      <summary>How the charts are calculated</summary>
+      <p>SIL in MW is line-to-line voltage in kV squared divided by surge impedance in ohms. This comparison uses the dashboard’s 300 Ω assumption at both voltages.</p>
+      <p>The corridor count divides the 500 kV corridor’s SIL by the 69 kV circuit’s SIL and rounds up. Two 500 kV circuits total 1,666.67 MW at SIL, equivalent to 105.02 lines at 69 kV. It takes 106 whole corridors to meet that total.</p>
+      <p>Acres per GW-mile equal acres per route-mile divided by SIL in gigawatts. The comparison assumes equal route lengths and separate, non-overlapping corridors. Actual operating limits depend on line design, distance, and grid conditions.</p>
+      <p><a href="https://www.rd.usda.gov/sites/default/files/UEP_Bulletin_1724E-202.pdf">USDA Rural Utilities Service, §6.1.4</a> · <a href="analysis.html#capacity-method">Grid analysis methodology</a></p>
+    </details>
+  </section>
+</main>
+<script>
+  const lowSil = 69 ** 2 / 300;
+  const highSil = 500 ** 2 / 300;
+  const lowAcresPerGwMile = 12.1 / (lowSil / 1000);
+  const byId = id => document.getElementById(id);
+  const formatMw = (value, digits) => value.toLocaleString('en-US', {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  });
+
+  function updateComparison(circuitCount) {
+    const doubleCircuit = circuitCount === 2;
+    const corridorSil = highSil * circuitCount;
+    const lowEquivalent = corridorSil / lowSil;
+    const corridorCount = Math.ceil(lowEquivalent);
+    const highAcresPerGwMile = 21.8 / (corridorSil / 1000);
+    const landShare = highAcresPerGwMile / lowAcresPerGwMile;
+    const landReduction = Math.round(100 * (1 - landShare));
+
+    byId('corridor-heading').textContent = '1 corridor vs. ' + corridorCount;
+    byId('corridor-description').textContent = 'Whole corridors to meet or exceed ' + formatMw(corridorSil, 2) + ' MW. One strip per corridor.';
+    byId('corridor-count').textContent = corridorCount + ' corridors';
+    const lowCorridors = Array.from({ length: corridorCount }, () => {
+      const strip = document.createElement('span');
+      strip.className = 'corridor';
+      return strip;
+    });
+    byId('low-corridors').replaceChildren(...lowCorridors);
+    byId('high-corridor').classList.toggle('double', doubleCircuit);
+    byId('high-loading').textContent = formatMw(corridorSil, 1) + ' MW per corridor at SIL';
+    byId('corridor-savings').textContent = Math.round(100 * (1 - 1 / corridorCount)) + '% fewer';
+    byId('land-heading').textContent = landReduction + '% less right-of-way';
+    byId('high-land').textContent = highAcresPerGwMile.toFixed(1) + ' acres';
+    byId('high-bar').style.setProperty('--share', (landShare * 100) + '%');
+    byId('land-savings').textContent = landReduction + '% less';
+    byId('comparison-status').textContent = 'One 500 kV corridor versus ' + corridorCount
+      + ' at 69 kV, with ' + landReduction + '% less right-of-way per GW-mile.';
+  }
+
+  const controls = document.querySelector('.controls');
+  controls.addEventListener('change', event => updateComparison(Number(event.target.value)));
+  controls.hidden = false;
+</script>
+</body>
+</html>
